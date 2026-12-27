@@ -73,7 +73,7 @@ inline constexpr recomp::i18n::Entry kPortuguese[] = {
     {"Clip length", "Duração do clipe"},
     {"How long Record clip records for.", "Quanto tempo Gravar clipe grava."},
     {"Show side art folder", "Mostrar pasta de arte lateral"},
-    {"Opens side-art beside your saves in your file manager. Put your own left.png, right.png or split.png there to show it in place of the cover or the game's pictures: it shows as soon as it is there.", "Abre side-art junto aos seus saves no seu gerenciador de arquivos. Coloque ali seu próprio left.png, right.png ou split.png para mostrá-lo no lugar da capa ou das imagens do jogo: ele aparece assim que estiver lá."},
+    {"Opens side-art beside your saves in your file manager. Put your own left.png, right.png or split.png there to show it in place of the cover or the game's pictures: it shows as soon as it is there. It can be a PNG, JPG, GIF or BMP of any size; a tall one fits left and right best.", "Abre side-art junto aos seus saves no seu gerenciador de arquivos. Coloque ali seu próprio left.png, right.png ou split.png para mostrá-lo no lugar da capa ou das imagens do jogo: ele aparece assim que estiver lá. Pode ser um PNG, JPG, GIF ou BMP de qualquer tamanho; para left e right, as altas ficam melhor."},
     {"Show scenes folder", "Mostrar pasta de cenas"},
     {"Opens exports/scenes beside your saves, where Save scene and Record clip write, in your file manager.", "Abre exports/scenes ao lado dos seus saves, onde Salvar cena e Gravar clipe escrevem, no seu gerenciador de arquivos."},
     {"Stop recording", "Parar gravação"},

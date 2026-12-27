@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Your own side art can be a JPG, GIF or BMP**, not only a PNG: `left`, `right` or `split` in the game's side-art folder (Side art >
+  Show side art folder), of any size. A picture that is there and not shown now says why: another kind of file, another name,
+  or one for Split while it is On. With your own picture shown, nothing is said of a missing cover any more.
+- **Side art on Windows with an accent in your user name**: covers, your own pictures and the ones the launcher makes were not
+  read or not written.
 - **Shader settings are the same in every game**: what you change under Display > Shader settings is kept for that shader in
   the whole collection, and no longer has to be set again in each game. Settings you had already made are taken from the
   first game you play with that shader.
