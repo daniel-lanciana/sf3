@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **SOCD cleaner online is each player's own**: a player who joined got the host's choice in place of theirs, so it was off
+  unless the host had it on. The player who joins needs this version; the host doesn't.
 - **Your own side art can be a JPG, GIF or BMP**, not only a PNG: `left`, `right` or `split` in the game's side-art folder (Side art >
   Show side art folder), of any size. A picture that is there and not shown now says why: another kind of file, another name,
   or one for Split while it is On. With your own picture shown, nothing is said of a missing cover any more.
