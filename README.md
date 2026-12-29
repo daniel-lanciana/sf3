@@ -120,8 +120,8 @@ playable by either player.
   renderer and mixer; the board's video and sound chips are modelled only as the reference the checks compare
   against. Sharp or smooth scaling, 4:3 or square pixels, RetroArch shaders, and a zoom that follows the fighters.
   A CRT of 15 kHz needs one setting (CRT output): the game goes full screen on it at the board's own 224 lines and
-  exact 59.60 Hz, synced to it with a frame delay, and on Windows the mode is made as the game starts with Switchres,
-  as GroovyMAME does, so CRT Emudriver is all it needs.
+  exact 59.60 Hz, synced to it with a frame delay, and on Windows and Linux (X11) the mode is made as the game starts with Switchres,
+  as GroovyMAME does, so on Windows CRT Emudriver is all it needs.
 - **Side art**: the game's own pictures beside a 4:3 picture in a wide window, made from your ROM set on the launcher (Tools > Make side art; nothing from the game is shipped): its title and the art of its opening, or each player's fighter's portrait from
   character select while they fight. One each side or one split across both, whole or filling the side; or a live
   blur of the game itself, with nothing to make. **Export pictures** saves them all as PNG files.
@@ -247,7 +247,7 @@ from the game, ever, and never a key). Security reports go by [SECURITY.md](SECU
   arelkair (GPL-3.0-or-later), in `cps3recomp/recomp-common/launcher/`.
 - The programs use SDL 3 (zlib), Dear ImGui (MIT), the Inter font (SIL OFL 1.1) and librashader (MPL-2.0 or
   GPL-3.0); the release archives carry their licenses.
-- The Windows programs make arcade-monitor modes with [Switchres](https://github.com/antonioginer/switchres) (Chris
+- The Windows and Linux programs make arcade-monitor modes with [Switchres](https://github.com/antonioginer/switchres) (Chris
   Kennedy, Antonio Giner, Alexandre Wodarczyk, Gil Delescluse; GPL-2.0-or-later), downloaded at build time.
 
 The repository holds no game data and nothing derived from it.
