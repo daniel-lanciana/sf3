@@ -88,7 +88,7 @@ if (UNIX AND NOT APPLE)
     target_link_libraries(video_encoders PRIVATE m)
 endif ()
 
-# (Switchres, GPL-2.0-or-later, downloaded and linked in on Windows: the Arcade monitor's modes made at the board's
+# (Switchres, GPL-2.0-or-later, downloaded and linked in on Windows and Linux: the Arcade monitor's modes made at the board's
 # exact rate, recomp-common's arcade_screen.h)
 include(${CR}/recomp-common/switchres.cmake)
 # (Side art's pictures of the player's own, recomp-common/own_pictures.h: stb_image, downloaded)

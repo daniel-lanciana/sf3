@@ -530,7 +530,7 @@ void RegisterPortFeatures() {
                                   "The picture's size and place on the CRT, set on the CRT itself: a test grid in place of the "
                                   "game, the d-pad or the arrows moving it, the shoulders or Q and E making it narrower or wider "
                                   "(the mode's own timings, never scaled). Kept for every game on this computer. Only with the "
-                                  "CRT output on, on Windows.",
+                                  "CRT output on, on Windows or Linux (X11).",
                                   nullptr});
     static const std::string crtOutput = recomp::sdl::CrtOutputDescription(ArcadeBoardPicture());
     TheGame().features.push_back({"crt_output", "Arcade monitor", "CRT output", crtOutput.c_str(), kFeatureLauncherOnly,
@@ -1184,7 +1184,7 @@ void Port::RunCommand(size_t index) {
         if (recomp::sdl::SwitchresActive()) {
             crtPictureAsked = true;
         } else {
-            menu.Note(recomp::i18n::Tr("Only with the CRT output on, in full screen on the CRT, on Windows."));
+            menu.Note(recomp::i18n::Tr("Only with the CRT output on, in full screen on the CRT, on Windows or Linux (X11)."));
         }
         return;
     }

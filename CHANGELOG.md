@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **CRT output on Linux** (X11: a CRT on Batocera, say): the game makes its own mode at the board's exact rate as it starts, as on
+  Windows, and puts the desktop back at the end. CRT picture works there too. Before, it only took a mode the system listed.
+- **Launcher: IP addresses are hidden** on the Online page until you turn on **Show IP addresses**.
 - **SOCD cleaner online is each player's own**: a player who joined got the host's choice in place of theirs, so it was off
   unless the host had it on. The player who joins needs this version; the host doesn't.
 - **Your own side art can be a JPG, GIF or BMP**, not only a PNG: `left`, `right` or `split` in the game's side-art folder (Side art >
