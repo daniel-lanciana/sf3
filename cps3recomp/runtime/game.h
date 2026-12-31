@@ -112,6 +112,10 @@ struct Game {
     std::vector<Page> pages;
     void (*beforeFrame)(Machine &machine) = nullptr; // with the players' input set, before the game runs a frame
     void (*frame)(Machine &machine) = nullptr;       // after every frame the game ran
+    // After the board has run and before its picture is assembled, with the native interface in step. Presentation-only
+    // additions (such as a locally loaded custom fighter) may change machine.board.native here. Keep gameplay state in
+    // beforeFrame/frame and Game::state; this callback can run for rollback and run-ahead frames too.
+    void (*nativePicture)(Machine &machine) = nullptr;
     void (*state)(Archive &ar) = nullptr;            // the game sources' own state, for save states
     // For a game whose sources can ask for a wider picture (video.h, Video::wide): how many columns the
     // widest will have with the player's choices as they are, so that the window starts in its shape

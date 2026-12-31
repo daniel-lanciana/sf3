@@ -784,6 +784,9 @@ void Machine::RunFrame() {
     // (taken for every frame whose picture may be drawn from it: the GPU's, or the CPU's from the native interface)
     board.nativeWanted = gpuPicture || benching || (this->drawing && !holdPicture && !boardPicture && native::On());
     board.RunFrame();
+    if (TheGame().nativePicture && native::On() && board.NativeInSync() && !board.nativeCheck) {
+        TheGame().nativePicture(*this);
+    }
     // (the native mixer's frame first: the check, in pcm.cpp's, compares the board's with it)
     if (board.mixNative) {
         board.nativeSound.EndFrame(board.Samples(), board.SamplesSize(), board.silenced, board.nativeCheck);
