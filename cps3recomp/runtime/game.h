@@ -113,8 +113,10 @@ struct Game {
     void (*beforeFrame)(Machine &machine) = nullptr; // with the players' input set, before the game runs a frame
     void (*frame)(Machine &machine) = nullptr;       // after every frame the game ran
     // After the board has run and before its picture is assembled, with the native interface in step. Presentation-only
-    // additions (such as a locally loaded custom fighter) may change machine.board.native here. Keep gameplay state in
-    // beforeFrame/frame and Game::state; this callback can run for rollback and run-ahead frames too.
+    // additions (such as a locally loaded custom fighter) populate Machine::GameVideo, a separate per-machine native
+    // video source. Do not write custom pixels into machine.board.native: native writes can be taken back into emulated
+    // CPS-3 character and colour RAM. Keep gameplay state in beforeFrame/frame and Game::state; this callback can run
+    // for rollback and run-ahead frames too, so presentation data must be rebuilt from the current frame.
     void (*nativePicture)(Machine &machine) = nullptr;
     void (*state)(Archive &ar) = nullptr;            // the game sources' own state, for save states
     // For a game whose sources can ask for a wider picture (video.h, Video::wide): how many columns the

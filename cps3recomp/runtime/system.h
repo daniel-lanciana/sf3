@@ -94,6 +94,11 @@ public:
     const native::Video &GpuVideo() const {
         return m_gpuVideo;
     }
+    // Per-machine game-owned native video source for presentation-only visuals. Kept apart from the board's native
+    // interface so custom pixels never flow back into emulated CPS-3 character or colour RAM.
+    native::Video &GameVideo() {
+        return m_gameVideo;
+    }
     const uint8_t *GpuText() const {
         return m_gpuText.data();
     }
@@ -260,11 +265,16 @@ private:
     // (the frame made ready for the GPU, gpuPicture: its picture not yet drawn on the CPU)
     native::Frame m_gpuFrame;
     bool m_gpuReady = false;
+    native::Video m_gameVideo, m_gpuGameVideo;
+    bool m_gameVideoActive = false;
+    std::array<uint64_t, native::Textures::kPages> m_gpuGamePages{};
+    uint64_t m_gpuGameColours = 0;
     native::Video m_gpuVideo;
     std::vector<uint8_t> m_gpuText;
     std::array<uint64_t, native::Textures::kPages> m_gpuPages{};
     uint64_t m_gpuColours = 0;
     void KeepGpuFrame();
+    void KeepGpuGameVideo();
     // (a frame with the stage board's stage: its interface as it was at this frame's end, for the GPU and an owed picture)
     native::Video m_gpuGuestVideo;
     std::array<uint64_t, native::Textures::kPages> m_gpuGuestPages{};

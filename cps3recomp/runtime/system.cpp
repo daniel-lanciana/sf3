@@ -59,6 +59,9 @@ void Machine::SetBoardSound(bool on) {
 
 void Machine::Reset() {
     board.Reset();
+    m_gameVideo.objects.clear();
+    m_gameVideoActive = false;
+    m_gpuReady = false;
     frame = 0;
 }
 
@@ -205,7 +208,13 @@ void Machine::DrawLayers(bool native, Renderer &r, const machine::Machine &m, st
         return k.fn(k.context, o.group, index);
     } : nullptr;
     n.keepContext = &m_shownKeep;
-    n.Draw(m.native, m.SpriteRamBytes(), m.SsRam(), pixels, width, height);
+    if (m_gameVideoActive && &m == &board && !m_stage && !r.overlay && !onlyStage) {
+        n.front = FrontNow();
+        n.DrawWithGuest(&m_gameVideo, m.SpriteRamBytes(), nullptr, nullptr, m.native, m.SpriteRamBytes(), m.SsRam(), pixels, width, height);
+    } else {
+        n.front = 0;
+        n.Draw(m.native, m.SpriteRamBytes(), m.SsRam(), pixels, width, height);
+    }
 }
 
 // The frontmost priority of this board's fighters, for the plain composition of a stage board's stage under this
@@ -511,6 +520,22 @@ void Machine::KeepGpuFrame() {
     m_gpuText.assign(board.SsRam(), board.SsRam() + 0x8000);
 }
 
+void Machine::KeepGpuGameVideo() {
+    for (int page = 0; page < native::Textures::kPages; page++) {
+        const uint64_t version = m_gameVideo.textures.PageVersion(page);
+        if (version != m_gpuGamePages[static_cast<size_t>(page)]) {
+            m_gpuGameVideo.textures.PutPage(page, m_gameVideo.textures.Pixels() + static_cast<size_t>(page) * 0x10000);
+            m_gpuGamePages[static_cast<size_t>(page)] = version;
+        }
+    }
+    if (m_gameVideo.palette.Version() != m_gpuGameColours) {
+        m_gpuGameVideo.palette.SetAll(m_gameVideo.palette.Colours());
+        m_gpuGameColours = m_gameVideo.palette.Version();
+    }
+    m_gpuGameVideo.registers = m_gameVideo.registers;
+    m_gpuGameVideo.objects = m_gameVideo.objects;
+}
+
 void Machine::KeepGpuGuest() {
     const native::Video &v = m_stage->native;
     for (int page = 0; page < native::Textures::kPages; page++) {
@@ -785,7 +810,11 @@ void Machine::RunFrame() {
     board.nativeWanted = gpuPicture || benching || (this->drawing && !holdPicture && !boardPicture && native::On());
     board.RunFrame();
     if (TheGame().nativePicture && native::On() && board.NativeInSync() && !board.nativeCheck) {
+        m_gameVideo.registers = board.native.registers;
+        m_gameVideo.objects.clear();
+        m_gameVideoActive = false;
         TheGame().nativePicture(*this);
+        m_gameVideoActive = !m_gameVideo.objects.empty();
     }
     // (the native mixer's frame first: the check, in pcm.cpp's, compares the board's with it)
     if (board.mixNative) {
@@ -828,6 +857,10 @@ void Machine::RunFrame() {
                                0, FrontNow());
             native::AddGuest(m_gpuGuestVideo, m_stage->SpriteRamBytes(), m_gpuFrame,
                              [](const void *self, const native::Object &o, uint32_t) { return static_cast<const Machine *>(self)->nativeStageObject(o); }, this);
+        } else if (m_gameVideoActive && !m_stage) {
+            KeepGpuGameVideo();
+            native::BuildFrame(board.native, board.SpriteRamBytes(), m_renderer.margin, m_renderer.shift, m_gpuFrame, nullptr, nullptr, 0, FrontNow());
+            native::AddGuest(m_gpuGameVideo, board.SpriteRamBytes(), m_gpuFrame, nullptr, nullptr);
         } else {
             native::BuildFrame(board.native, board.SpriteRamBytes(), m_renderer.margin, m_renderer.shift, m_gpuFrame);
         }
