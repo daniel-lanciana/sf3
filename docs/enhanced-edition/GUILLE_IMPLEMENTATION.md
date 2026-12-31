@@ -75,6 +75,8 @@ The validator checks manifest structure, supported version, identifiers, frame t
 
 `games/sfiii3/src/guile_image.{h,cpp}` provides `LoadIndexedFrame`, which reads a package PNG using SDL3's PNG loader, converts it to RGBA8, and calls the tile converter. The normal game target links SDL3; this decoder is not part of the standalone package validator.
 
+`games/sfiii3/src/guile_native.{h,cpp}` appends an indexed frame to `Machine::GameVideo()`: it finds free tile and 256-colour palette ranges within that dedicated source, splits frames into native objects with power-of-two tile counts, and keeps transparency at palette index zero. The caller supplies the frame's screen-space top-left after camera scroll plus its native layer priority and group. The helper does not guess fighter positions, hide the stock fighter, or implement gameplay.
+
 Original executable C++ owns gameplay behavior. The local package provides Guile's data and visual frames; do not transplant SSF2T executable code. For online play, all peers must use the same validated pack identity before the match starts.
 
 ## Implementation stages
@@ -109,3 +111,5 @@ No arcade SSF2T or SF3 ROM set is present in the current workspace. The converte
 `games/sfiii3/src/guile_tiles.{h,cpp}` supplies a deterministic RGBA-to-CPS-3 indexed-tile conversion with alpha transparency and weighted median-cut quantization. It is not yet called by a decoder or renderer. The native frame builder supports one guest video source (already used by optional stage composition), so rendering Guile beside all existing layers needs a multi-source frame path or an equally safe compositor extension; the custom art cannot assume an unused region of SF3's texture RAM.
 
 `games/sfiii3/src/guile_image.{h,cpp}` now decodes validated package frames with SDL3 into the indexed tile format. Its translation unit is included in the game's normal source glob, but the missing local SDL3 development files prevent compiling that decoder in this environment. It still needs to be connected to package lifetime and texture/palette/object construction in `Machine::GameVideo()`.
+
+`games/sfiii3/src/guile_native.{h,cpp}` now places indexed frames into the dedicated native video source. It allocates free local tiles and a palette bank, builds column-major object tile data from the converter's row-major frames, and emits object records with supplied placement, priority, and group. Syntax checks pass. No character callback calls it yet; the selected Guile's game-memory position, stock-object filtering, animation clock, and move state remain to be implemented.

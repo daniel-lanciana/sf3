@@ -165,6 +165,8 @@ public:
     void Load(const uint32_t *list, size_t longs, const uint8_t *graphics, size_t size);
     // Bytes written by the game's code at a place in the 8 MB (big-endian, `bytes` of them from `value`'s low end)
     void Write(uint32_t at, uint32_t value, int bytes);
+    // Bytes written by the game's code at a place in the 8 MB (wraps like the character RAM window)
+    void WriteBytes(uint32_t at, const uint8_t *bytes, size_t count);
     const uint8_t *Pixels() const {
         return m_pixels.data();
     }

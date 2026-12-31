@@ -116,6 +116,25 @@ void Textures::Write(uint32_t at, uint32_t value, int bytes) {
     }
 }
 
+void Textures::WriteBytes(uint32_t at, const uint8_t *bytes, size_t count) {
+    if (!bytes || !count) {
+        return;
+    }
+    const uint32_t start = at & (kSize - 1);
+    if (count >= kSize) {
+        Touch(0, kSize);
+    } else {
+        const uint32_t first = static_cast<uint32_t>(std::min(count, static_cast<size_t>(kSize - start)));
+        Touch(start, start + first);
+        if (count > first) {
+            Touch(0, static_cast<uint32_t>(count - first));
+        }
+    }
+    for (size_t i = 0; i < count; i++) {
+        m_pixels[(static_cast<size_t>(start) + i) & (kSize - 1)] = bytes[i];
+    }
+}
+
 // The character DMA's transfers, as the board makes them (MAME's rules: machine.cpp's CharacterDma, in the interface's
 // terms): kind 0 a plain copy; 2, 6 bits a pixel, a byte below 0x40 a pixel, 0x40 and up a run of the last pixel, 0x80 and
 // up two bytes from the table of pairs; 3, 8 bits a pixel, a control byte for each eight, a pair from the table where its
