@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace cps3recomp::guile {
@@ -34,5 +35,8 @@ struct Pack {
 // Reads and validates a local `character.ini` package. Paths must stay inside the package folder. `error` is cleared
 // on success and otherwise contains a user-readable reason; `pack` is cleared on failure.
 bool LoadPack(const std::filesystem::path &folder, Pack &pack, std::string &error);
+const Animation *FindAnimation(const Pack &pack, std::string_view id);
+// Selects by accumulated frame durations. A non-looping animation holds its final frame after it ends.
+const Frame *FrameAt(const Animation &animation, uint64_t tick);
 
 } // namespace cps3recomp::guile

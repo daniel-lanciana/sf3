@@ -315,4 +315,38 @@ bool LoadPack(const std::filesystem::path &folder, Pack &pack, std::string &erro
     return true;
 }
 
+const Animation *FindAnimation(const Pack &pack, std::string_view id) {
+    for (const Animation &animation : pack.animations) {
+        if (animation.id == id) {
+            return &animation;
+        }
+    }
+    return nullptr;
+}
+
+const Frame *FrameAt(const Animation &animation, uint64_t tick) {
+    if (animation.frames.empty()) {
+        return nullptr;
+    }
+    uint64_t length = 0;
+    for (const Frame &frame : animation.frames) {
+        length += frame.duration;
+    }
+    if (!length) {
+        return &animation.frames.back();
+    }
+    if (animation.loop) {
+        tick %= length;
+    } else if (tick >= length) {
+        return &animation.frames.back();
+    }
+    for (const Frame &frame : animation.frames) {
+        if (tick < frame.duration) {
+            return &frame;
+        }
+        tick -= frame.duration;
+    }
+    return &animation.frames.back();
+}
+
 } // namespace cps3recomp::guile
