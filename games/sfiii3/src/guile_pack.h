@@ -16,6 +16,7 @@ struct Frame {
     std::filesystem::path image;
     uint16_t duration = 1;
     int16_t anchorX = 0, anchorY = 0;
+    uint16_t width = 0, height = 0;
 };
 
 struct Animation {

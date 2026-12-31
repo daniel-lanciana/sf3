@@ -69,7 +69,7 @@ cmake --build build --target check_guile_pack
 ./build/check_guile_pack /path/to/local/guile-pack
 ```
 
-The validator checks manifest structure, supported version, identifiers, frame timing and anchors, PNG extensions, file existence, package-root containment, and file-size limits. It does not decode image contents, so successful validation does not yet guarantee that a PNG can be rendered.
+The validator checks manifest structure, supported version, identifiers, frame timing and anchors, PNG signatures and IHDR dimensions, file existence, package-root containment, and file-size limits. It does not decode image pixel streams, so successful validation does not yet guarantee that a PNG can be rendered.
 
 Original executable C++ owns gameplay behavior. The local package provides Guile's data and visual frames; do not transplant SSF2T executable code. For online play, all peers must use the same validated pack identity before the match starts.
 
@@ -100,4 +100,4 @@ No arcade SSF2T or SF3 ROM set is present in the current workspace. The converte
 
 `Game::nativePicture` was added to `cps3recomp/runtime/game.h` and is called from `cps3recomp/runtime/system.cpp` after the emulated board frame and before native picture construction. It only runs when native rendering is enabled, the interface is in sync, and the board is not in native-check mode. No game currently registers it; it does not add Guile or alter the picture yet.
 
-`games/sfiii3/src/guile_pack.{h,cpp}` now define and parse a strict local visual-package manifest. The `check_guile_pack` CMake target validates a local package without launching the game. The loader bounds manifest/line/animation/frame sizes, checks each PNG path resolves to a regular file inside the package folder, and validates identifiers, durations, and anchors. It is not yet called by the game and does not decode or draw images. Clang C++20 syntax checking passes; no runtime package test was run.
+`games/sfiii3/src/guile_pack.{h,cpp}` now define and parse a strict local visual-package manifest. The `check_guile_pack` CMake target validates a local package without launching the game. The loader bounds manifest/line/animation/frame sizes, checks each PNG path resolves to a regular file inside the package folder, validates identifiers, durations, and anchors, and reads PNG IHDR dimensions into frame metadata. It is not yet called by the game and does not decode pixel streams or draw images. Clang C++20 syntax checking passes; no runtime package test was run.

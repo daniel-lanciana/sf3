@@ -17,6 +17,31 @@ namespace {
 
 constexpr size_t kManifestMax = 1u << 20, kLineMax = 4096, kAnimationMax = 128, kFramesMax = 4096;
 constexpr int kAnchorMax = 2048;
+constexpr uint32_t kImageDimensionMax = 2048, kImagePixelMax = 4u << 20;
+
+uint32_t BigEndian32(const uint8_t *bytes) {
+    return (static_cast<uint32_t>(bytes[0]) << 24) | (static_cast<uint32_t>(bytes[1]) << 16) |
+           (static_cast<uint32_t>(bytes[2]) << 8) | bytes[3];
+}
+
+bool PngDimensions(const std::filesystem::path &file, uint16_t &width, uint16_t &height, std::string &error) {
+    uint8_t header[24] = {};
+    std::ifstream input(file, std::ios::binary);
+    if (!input.read(reinterpret_cast<char *>(header), sizeof(header)) ||
+        std::string(reinterpret_cast<const char *>(header), 8) != "\x89PNG\r\n\x1a\n" || BigEndian32(header + 8) != 13 ||
+        std::string(reinterpret_cast<const char *>(header + 12), 4) != "IHDR") {
+        error = "image is not a PNG with an IHDR header: " + file.filename().string();
+        return false;
+    }
+    const uint32_t w = BigEndian32(header + 16), h = BigEndian32(header + 20);
+    if (!w || !h || w > kImageDimensionMax || h > kImageDimensionMax || static_cast<uint64_t>(w) * h > kImagePixelMax) {
+        error = "PNG dimensions are outside the supported range: " + file.filename().string();
+        return false;
+    }
+    width = static_cast<uint16_t>(w);
+    height = static_cast<uint16_t>(h);
+    return true;
+}
 
 std::string Trim(std::string text) {
     const size_t first = text.find_first_not_of(" \t\r\n");
@@ -122,6 +147,9 @@ bool FrameValue(const std::string &text, const std::filesystem::path &root, Fram
     }
     if (Lower(frame.image.extension().string()) != ".png") {
         error = "animation frames must be PNG files: " + path;
+        return false;
+    }
+    if (!PngDimensions(frame.image, frame.width, frame.height, error)) {
         return false;
     }
     frame.duration = static_cast<uint16_t>(duration);
@@ -237,6 +265,10 @@ bool LoadPack(const std::filesystem::path &folder, Pack &pack, std::string &erro
     }
     if (Lower(portrait.extension().string()) != ".png") {
         error = "portrait must be a PNG file";
+        return false;
+    }
+    uint16_t portraitWidth = 0, portraitHeight = 0;
+    if (!PngDimensions(portrait, portraitWidth, portraitHeight, error)) {
         return false;
     }
 
