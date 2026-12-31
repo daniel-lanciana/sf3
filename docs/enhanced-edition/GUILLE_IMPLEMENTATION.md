@@ -71,6 +71,8 @@ cmake --build build --target check_guile_pack
 
 The validator checks manifest structure, supported version, identifiers, frame timing and anchors, PNG signatures and IHDR dimensions, file existence, package-root containment, and file-size limits. It does not decode image pixel streams, so successful validation does not yet guarantee that a PNG can be rendered.
 
+`games/sfiii3/src/guile_tiles.{h,cpp}` converts decoded RGBA8 frames into row-major CPS-3 16x16, 8-bit tiles plus a per-frame 15-bit palette. Alpha below 128 maps to transparent index zero; opaque colours use a deterministic weighted median-cut palette of up to 255 entries. This utility is independent of the ROM and decoder. It does not yet reserve texture/palette ranges or add a sprite to a rendered frame.
+
 Original executable C++ owns gameplay behavior. The local package provides Guile's data and visual frames; do not transplant SSF2T executable code. For online play, all peers must use the same validated pack identity before the match starts.
 
 ## Implementation stages
@@ -101,3 +103,5 @@ No arcade SSF2T or SF3 ROM set is present in the current workspace. The converte
 `Game::nativePicture` was added to `cps3recomp/runtime/game.h` and is called from `cps3recomp/runtime/system.cpp` after the emulated board frame and before native picture construction. It only runs when native rendering is enabled, the interface is in sync, and the board is not in native-check mode. No game currently registers it; it does not add Guile or alter the picture yet.
 
 `games/sfiii3/src/guile_pack.{h,cpp}` now define and parse a strict local visual-package manifest. The `check_guile_pack` CMake target validates a local package without launching the game. The loader bounds manifest/line/animation/frame sizes, checks each PNG path resolves to a regular file inside the package folder, validates identifiers, durations, and anchors, and reads PNG IHDR dimensions into frame metadata. It is not yet called by the game and does not decode pixel streams or draw images. Clang C++20 syntax checking passes; no runtime package test was run.
+
+`games/sfiii3/src/guile_tiles.{h,cpp}` supplies a deterministic RGBA-to-CPS-3 indexed-tile conversion with alpha transparency and weighted median-cut quantization. It is not yet called by a decoder or renderer. The native frame builder supports one guest video source (already used by optional stage composition), so rendering Guile beside all existing layers needs a multi-source frame path or an equally safe compositor extension; the custom art cannot assume an unused region of SF3's texture RAM.

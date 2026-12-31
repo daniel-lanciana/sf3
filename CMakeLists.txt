@@ -371,7 +371,7 @@ target_include_directories(${GAME}-headless PRIVATE "${WORK_DIR}/${GAME}")
 target_link_libraries(${GAME}-headless PRIVATE ${P}cps3runtime cps3machine)
 
 # Local-only character package validation; the package and its frame images stay outside the repository.
-add_executable(check_guile_pack tools/check_guile_pack.cpp games/sfiii3/src/guile_pack.cpp)
+add_executable(check_guile_pack tools/check_guile_pack.cpp games/sfiii3/src/guile_pack.cpp games/sfiii3/src/guile_tiles.cpp)
 target_compile_options(check_guile_pack PRIVATE -Wall -Wextra -Wpedantic)
 
 # The launcher (cps3recomp/launcher; recomp-common's), told about the game from its game.cfg
